@@ -58,14 +58,16 @@ step gcloud projects add-iam-policy-binding "$PROJECT_ID" --member="serviceAccou
 PROJECT_NUMBER=$(gcloud projects describe "$PROJECT_ID" --format='value(projectNumber)')
 gcloud iam workload-identity-pools create coverops --project="$PROJECT_ID" --location=global --display-name="CoverOps" >/dev/null 2>&1 || gcloud iam workload-identity-pools undelete coverops --project="$PROJECT_ID" --location=global >/dev/null 2>&1
 gcloud iam workload-identity-pools providers undelete coverops-aws --project="$PROJECT_ID" --location=global --workload-identity-pool=coverops >/dev/null 2>&1
-gcloud iam workload-identity-pools providers describe coverops-aws --project="$PROJECT_ID" --location=global --workload-identity-pool=coverops >/dev/null 2>&1 || step gcloud iam workload-identity-pools providers create-oidc coverops-aws --project="$PROJECT_ID" \
+# One that is there already is set to the same values, so running this again repairs it.
+if gcloud iam workload-identity-pools providers describe coverops-aws --project="$PROJECT_ID" --location=global --workload-identity-pool=coverops >/dev/null 2>&1; then VERB=update-oidc; else VERB=create-oidc; fi
+step gcloud iam workload-identity-pools providers "$VERB" coverops-aws --project="$PROJECT_ID" \
   --location=global --workload-identity-pool=coverops \
   --issuer-uri="https://a1a99795-35af-4554-9ceb-427b45a5c526.tokens.sts.global.api.aws" \
   --attribute-mapping="google.subject=assertion.sub" \
-  --attribute-condition="assertion.sub == 'arn:aws:iam::007576455930:role/CoverOpsControlPlane'"
+  --attribute-condition="assertion.sub == 'arn:aws:iam::007576455930:role/coverops-instance'"
 step gcloud iam service-accounts add-iam-policy-binding "$SA_EMAIL" --project="$PROJECT_ID" \
   --role=roles/iam.workloadIdentityUser \
-  --member="principal://iam.googleapis.com/projects/$PROJECT_NUMBER/locations/global/workloadIdentityPools/coverops/subject/arn:aws:iam::007576455930:role/CoverOpsControlPlane"
+  --member="principal://iam.googleapis.com/projects/$PROJECT_NUMBER/locations/global/workloadIdentityPools/coverops/subject/arn:aws:iam::007576455930:role/coverops-instance"
 
 # Billing export (for real costs, not estimates): let CoverOps read only that dataset, then paste its name
 # BILLING_DATASET=<dataset-name>

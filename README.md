@@ -2,7 +2,7 @@
 
 A CoverOps Marketplace kit. The read-only access the CoverOps Platform uses on one Google Cloud project: the same roles its connect screen shows, as Terraform you can review. No key is created. CoverOps signs in through Workload Identity Federation, and the pool accepts one identity only. Terraform ≥ 1.6 or OpenTofu ≥ 1.6, Google provider 6.x or 7.x. Apache 2.0.
 
-> Status: **v0.2.0, tested on 2026-12-31**: applied read-only, fixes switched on and off again, re-planned with no changes and destroyed on a sandbox Google Cloud project, nothing left behind. The billing dataset option was not part of that run. Run `terraform plan` before you apply it to your project.
+> Status: **v0.2.1, tested on 2026-12-31** (the Terraform code is the one tested as v0.2.0): applied read-only, fixes switched on and off again, re-planned with no changes and destroyed on a sandbox Google Cloud project, nothing left behind. The billing dataset option was not part of that run. Run `terraform plan` before you apply it to your project.
 
 ## What it creates
 
@@ -21,7 +21,7 @@ A CoverOps Marketplace kit. The read-only access the CoverOps Platform uses on o
 
 ```hcl
 module "coverops_role" {
-  source = "github.com/Cover-Ops/terraform-google-coverops-role?ref=v0.2.0"
+  source = "github.com/Cover-Ops/terraform-google-coverops-role?ref=v0.2.1"
 
   project_id       = "<project id>"
   coverops_issuer  = "<issuer URL from the connect screen>"
