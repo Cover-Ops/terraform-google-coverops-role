@@ -78,3 +78,43 @@ resource "google_service_account_iam_member" "sign_in" {
   role               = "roles/iam.workloadIdentityUser"
   member             = "principal://iam.googleapis.com/${google_iam_workload_identity_pool.coverops.name}/subject/${var.coverops_subject}"
 }
+
+# Fixes, only when allow_fixes is true: a second service account, so taking it away never stops the reading.
+# It holds one role with the listed permissions, and may read alerts to undo a change that breaks something.
+resource "google_service_account" "writer" {
+  count        = var.allow_fixes ? 1 : 0
+  project      = var.project_id
+  account_id   = var.writer_account_id
+  display_name = "CoverOps writer (coverops-gcp-coverops-role)"
+  depends_on   = [google_project_service.this]
+}
+
+resource "google_project_iam_custom_role" "operator" {
+  count       = var.allow_fixes ? 1 : 0
+  project     = var.project_id
+  role_id     = var.operator_role_id
+  title       = "CoverOps Operator"
+  description = "Lets CoverOps make only the changes you switched on, and only after a person approves each one."
+  permissions = var.fix_permissions
+}
+
+resource "google_project_iam_member" "operator" {
+  count   = var.allow_fixes ? 1 : 0
+  project = var.project_id
+  role    = google_project_iam_custom_role.operator[0].id
+  member  = "serviceAccount:${google_service_account.writer[0].email}"
+}
+
+resource "google_project_iam_member" "writer_alerts" {
+  count   = var.allow_fixes ? 1 : 0
+  project = var.project_id
+  role    = "roles/monitoring.alertViewer"
+  member  = "serviceAccount:${google_service_account.writer[0].email}"
+}
+
+resource "google_service_account_iam_member" "writer_sign_in" {
+  count              = var.allow_fixes ? 1 : 0
+  service_account_id = google_service_account.writer[0].name
+  role               = "roles/iam.workloadIdentityUser"
+  member             = "principal://iam.googleapis.com/${google_iam_workload_identity_pool.coverops.name}/subject/${var.coverops_subject}"
+}

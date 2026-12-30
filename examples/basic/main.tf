@@ -5,7 +5,7 @@ provider "google" {
 
 module "coverops_role" {
   source = "../.."
-  # After publishing: source = "github.com/Cover-Ops/terraform-google-coverops-role?ref=v0.1.0"
+  # After publishing: source = "github.com/Cover-Ops/terraform-google-coverops-role?ref=v0.2.0"
 
   project_id       = "acme-prod"
   coverops_issuer  = "https://00000000-0000-0000-0000-000000000000.tokens.sts.global.api.aws" # from the connect screen

@@ -50,3 +50,37 @@ variable "pool_id" {
   type        = string
   default     = "coverops"
 }
+
+variable "allow_fixes" {
+  description = "Also create the separate identity that applies fixes you approve in CoverOps. Off: CoverOps can only read."
+  type        = bool
+  default     = false
+}
+
+variable "fix_permissions" {
+  description = "What that identity may do. The default covers stopping and starting servers, and deleting unused disks and addresses. The account's page in CoverOps lists what your switched-on fixes need."
+  type        = list(string)
+  default = [
+    "compute.instances.get", "compute.instances.stop", "compute.instances.start",
+    "compute.disks.get", "compute.disks.createSnapshot", "compute.disks.create", "compute.disks.setLabels", "compute.disks.delete",
+    "compute.snapshots.create", "compute.snapshots.get", "compute.snapshots.useReadOnly",
+    "compute.addresses.get", "compute.addresses.delete",
+    "compute.zoneOperations.get", "compute.regionOperations.get",
+  ]
+  validation {
+    condition     = length(var.fix_permissions) > 0 && alltrue([for p in var.fix_permissions : can(regex("^[a-z][A-Za-z0-9]*(\\.[A-Za-z0-9]+){2}$", p))])
+    error_message = "List single permissions such as compute.instances.stop, never a role or a wildcard."
+  }
+}
+
+variable "writer_account_id" {
+  description = "Name of the service account for fixes."
+  type        = string
+  default     = "coverops-writer"
+}
+
+variable "operator_role_id" {
+  description = "ID of the role for fixes. Google keeps a deleted role's ID for up to 44 days."
+  type        = string
+  default     = "coverOpsOperator"
+}
